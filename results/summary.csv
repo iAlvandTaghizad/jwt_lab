@@ -1,0 +1,5 @@
+library,config,TP,FN,TN,FP,accuracy
+pyjwt,A_misused,7,10,1,2,0.400
+pyjwt,B_defaults,10,7,1,2,0.550
+pyjwt,C_explicit,14,3,3,0,0.850
+pyjwt,D_hardened,17,0,3,0,1.000
