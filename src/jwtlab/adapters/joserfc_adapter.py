@@ -1,36 +1,25 @@
-"""joserfc adapter: TEAMMATE 1 TASK (see docs/TASK_teammate1.md).
+"""joserfc adapter: mirrors pyjwt_adapter.py configuration by configuration.
 
-Mirror pyjwt_adapter.py config by config. Add each finished function to
-CONFIGS; the evaluator skips configs that are not registered yet.
+Key difference to PyJWT (this drives most of our findings):
 
-Useful joserfc API (check the docs for the pinned version, 1.8.0):
+  * PyJWT's jwt.decode() verifies the signature AND the time/aud/iss claims.
+  * joserfc's jwt.decode() verifies the signature ONLY. Claims are checked in
+    a separate step, JWTClaimsRegistry.validate(). If a developer forgets that
+    step, no claim is checked at all.
 
-    from joserfc import jwt
-    from joserfc.jwk import RSAKey
+Every config below therefore has two stages:
+    1. jwt.decode(...)            -> signature + algorithm + key
+    2. JWTClaimsRegistry.validate -> exp / nbf / iat / iss / aud / required claims
 
-    key = RSAKey.import_key(ctx.current_key.public_pem)
-    token = jwt.decode(value, key, algorithms=["RS256"])   # verifies the signature only
-    token.header, token.claims
-
-    registry = jwt.JWTClaimsRegistry(
-        leeway=30,
-        iss={"essential": True, "value": "https://idp.lab.local"},
-        aud={"essential": True, "value": "api://orders"},
-        exp={"essential": True},
-        ...
-    )
-    registry.validate(token.claims)                        # checks the claims
-
-IMPORTANT difference to PyJWT: in joserfc, decode() does NOT check exp/nbf/
-iss/aud by itself; claim checks happen only in JWTClaimsRegistry.validate().
-Decide what "B_defaults" means for joserfc (the minimum code a developer
-following the docs' first example would write) and write that decision in
-docs/policy.md. Expect this to give different results from PyJWT: that
-difference is one of our findings.
+See docs/policy.md ("joserfc-specific decisions") and docs/joserfc_adapter.md.
 """
 from __future__ import annotations
 
-from ..hardening import harden  # noqa: F401  (used once c_explicit exists)
+from joserfc import jwt
+from joserfc.jwk import RSAKey
+from joserfc.jws import extract_compact
+
+from ..hardening import harden
 from ..interface import Result, ValidationContext
 
 LIBRARY = "joserfc"
@@ -43,20 +32,75 @@ def _run(fn) -> Result:
         return Result(False, type(e).__name__)
 
 
-# TODO a_misused: algorithm from the header, key from an embedded jwk if present,
-#                 no aud/iss checks (same mistakes as the PyJWT version)
+def a_misused(token: str, ctx: ValidationContext) -> Result:
+    """Same mistakes as the PyJWT version:
+    - algorithm taken from the (attacker-controlled) token header
+    - key taken from an embedded jwk header when present
+    - audience check switched off, issuer not checked
 
-# TODO b_defaults: decode with the current key and algorithms=["RS256"], plus the
-#                  minimum claim validation a developer following the docs would write
+    The claim step is still run with an empty registry. PyJWT's decode() checks
+    exp/nbf/iat by default, so the equivalent joserfc code does the same and
+    only the aud/iss checks are missing.
 
-# TODO c_explicit: decode + JWTClaimsRegistry with every policy value from
-#                  ctx.policy (required claims essential, iss, aud, leeway)
-#                  Return Result(True, None, dict(token.claims)) on success.
+    Two results differ from PyJWT (see docs/joserfc_adapter.md):
+    - S02 alg=none: joserfc ACCEPTS it, because algorithms=["none"] is allowed
+      when it comes from the header (PyJWT refuses because a key was given).
+    - S05 embedded jwk: joserfc REJECTS it, but only by accident: the header is
+      longer than joserfc's default 512-byte limit (ExceededSizeError), so the
+      embedded-jwk branch is never really tested.
+    """
+    def go():
+        header = extract_compact(token.encode()).headers()   # NOT verified yet
+        key = RSAKey.import_key(ctx.current_key.public_pem)
+        if "jwk" in header:
+            key = RSAKey.import_key(header["jwk"])
+        decoded = jwt.decode(token, key, algorithms=[header.get("alg")])
+        jwt.JWTClaimsRegistry().validate(decoded.claims)
+        return dict(decoded.claims)
+    return _run(go)
 
 
-CONFIGS: dict = {
-    # "A_misused": a_misused,
-    # "B_defaults": b_defaults,
-    # "C_explicit": c_explicit,
-    # "D_hardened": harden(c_explicit),
+def b_defaults(token: str, ctx: ValidationContext) -> Result:
+    """Same inputs as PyJWT's B_defaults: key, algorithms, audience.
+    Everything else is left at the joserfc default (leeway 0, no required
+    claims, no issuer check, time claims checked only if present).
+    """
+    def go():
+        decoded = jwt.decode(
+            token,
+            RSAKey.import_key(ctx.current_key.public_pem),
+            algorithms=list(ctx.policy.algorithms),
+        )
+        registry = jwt.JWTClaimsRegistry(
+            aud={"essential": True, "value": ctx.policy.audience},
+        )
+        registry.validate(decoded.claims)
+        return dict(decoded.claims)
+    return _run(go)
+
+
+def c_explicit(token: str, ctx: ValidationContext) -> Result:
+    """Every relevant joserfc option set from the policy."""
+    p = ctx.policy
+
+    def go():
+        decoded = jwt.decode(
+            token,
+            RSAKey.import_key(ctx.current_key.public_pem),
+            algorithms=list(p.algorithms),
+        )
+        options = {name: {"essential": True} for name in p.required_claims}
+        options["iss"] = {"essential": True, "value": p.issuer}
+        options["aud"] = {"essential": True, "value": p.audience}
+        registry = jwt.JWTClaimsRegistry(leeway=p.leeway_s, **options)
+        registry.validate(decoded.claims)
+        return dict(decoded.claims)
+    return _run(go)
+
+
+CONFIGS = {
+    "A_misused": a_misused,
+    "B_defaults": b_defaults,
+    "C_explicit": c_explicit,
+    "D_hardened": harden(c_explicit),
 }
