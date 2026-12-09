@@ -25,7 +25,46 @@ when its decision matches the label.
 - **D_hardened:** C_explicit + `hardening.py` (header pre-checks, revocation, max age).
 
 ### joserfc-specific decisions
-_TODO (teammate 1): write down what B_defaults means for joserfc and why._
+
+**Main difference to PyJWT.** `joserfc.jwt.decode()` verifies the signature only.
+It does not check `exp`, `nbf`, `iat`, `iss` or `aud`. Claims are checked in a
+second, separate step: `JWTClaimsRegistry(...).validate(claims)`. So every joserfc
+config has two stages: (1) `decode` = signature, algorithm, key; (2) the claims
+registry = time, issuer, audience and required claims.
+
+**B_defaults for joserfc** = `jwt.decode(token, key, algorithms=["RS256"])`
+followed by `JWTClaimsRegistry(aud={"essential": True, "value": <audience>})`
+and `validate()`. Everything else is left at the joserfc default: leeway 0, no
+required claims, no issuer check, `exp`/`nbf`/`iat` checked only if present.
+
+Why this definition:
+- It uses the same three inputs as PyJWT's B_defaults (key, algorithms,
+  audience), so a difference in the results comes from the library defaults and
+  not from us giving one library more or less information.
+- The registry step is included because the joserfc documentation presents it as
+  the way to check claims. A developer who stops after `decode()` gets no claim
+  checks at all. We measured that variant separately (see
+  `docs/joserfc_adapter.md`, "decode-only variant") but it is not a registered
+  config, because the config names are fixed across libraries.
+
+**A_misused for joserfc**: algorithm from the token header, key from an embedded
+`jwk` header if present, no `aud`/`iss` check. The claims registry is still run
+with no options, because PyJWT's `decode()` checks `exp`/`nbf`/`iat` by default,
+so the equivalent code in joserfc does too.
+
+**C_explicit for joserfc**: `algorithms` from the policy; registry with
+`leeway = 30`, every policy-required claim marked `essential`, `iss` and `aud`
+with their expected `value`.
+
+**joserfc defaults that affect results**
+- `algorithms=None` allows HS256, RS256 and ES256; we always pass `["RS256"]`
+  except in A_misused.
+- `alg=none` is accepted only if `"none"` is explicitly in `algorithms` (with a
+  `SecurityWarning`). A_misused does exactly that, because the list comes from
+  the token header.
+- The header may not be longer than 512 bytes (`ExceededSizeError`). The
+  embedded-jwk token S05 exceeds this, so joserfc rejects it for a reason that
+  has nothing to do with the policy.
 
 ## Cases
 See `src/jwtlab/corpus.py`; each case has an id, failure class, label and note.
