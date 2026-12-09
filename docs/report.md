@@ -368,8 +368,8 @@ AI tools were used as recorded in `docs/ai_use.md`: Claude (Anthropic) for the
 initial repository skeleton, the joserfc adapter and benchmark drafts, the
 lifecycle experiments and review support. Each entry records what a human
 checked or changed. All results in this report were produced by running the
-code; all numbers were checked against the result files. **[TODO: group
-declaration from teammate 2, and Ali's row of 2026-11-23.]**
+code; all numbers were checked against the result files. **[TODO teammate 2: group
+declaration.]**
 
 ## 11. Reproducibility
 
