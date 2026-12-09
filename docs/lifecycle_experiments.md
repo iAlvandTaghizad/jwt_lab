@@ -69,10 +69,10 @@ Per-request cost in microseconds (Windows 10, AMD 8-core, Python 3.14.7):
 
 | Mechanism | PyJWT median (p95) | joserfc median (p95) |
 |---|---|---|
-| D_hardened only (lifetime strategy) | 182.4 (328.5) | 176.3 (328.3) |
-| + denylist of 10 000 jtis | 181.9 (344.7) | 176.6 (324.4) |
-| + introspection, cache hit | 182.8 (341.9) | 176.5 (332.2) |
-| + introspection, cache miss (local HTTP) | 701.8 (1344.5) | 693.6 (1246.9) |
+| D_hardened only (lifetime strategy) | 186.3 (334.8) | 182.2 (335.4) |
+| + denylist of 10 000 jtis | 186.6 (348.1) | 180.8 (332.2) |
+| + introspection, cache hit | 185.5 (346.0) | 185.9 (349.1) |
+| + introspection, cache miss (local HTTP) | 732.6 (1398.2) | 730.3 (1391.1) |
 
 ### Observations
 
@@ -88,7 +88,7 @@ Per-request cost in microseconds (Windows 10, AMD 8-core, Python 3.14.7):
 4. **They differ in cost and state.** A denylist lookup costs nothing
    measurable, even with 10 000 entries, but every validator must hold and sync
    the list (each entry until its token would expire anyway). An introspection
-   cache miss adds about 520 µs per request **even over localhost**. Over a real
+   cache miss adds about 550 µs per request **even over localhost**. Over a real
    network it would add a round trip, and the issuer must be reachable for
    every miss. A cache hit costs as little as a denylist lookup, but then the
    delay is the TTL again.

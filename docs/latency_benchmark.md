@@ -51,6 +51,10 @@ PYTHONPATH=src python bench/latency.py
 The script prints the Python, library, OS and CPU details first, so they can be
 copied into the report.
 
+Note: these timings were measured before the `client_id` claim and case C06
+were added (2026-12-09). The token grew by one short claim; the timings have
+not been re-measured on the M1 Pro since.
+
 ## Environment
 
 | Item | Value |

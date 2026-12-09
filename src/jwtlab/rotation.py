@@ -63,7 +63,7 @@ def make_tokens(ctx: ValidationContext) -> dict[str, str]:
     """One real, currently valid token per signing key."""
     p = ctx.policy
     now = int(time.time())
-    claims = {"iss": p.issuer, "aud": p.audience, "sub": "user-1001",
+    claims = {"iss": p.issuer, "aud": p.audience, "sub": "user-1001", "client_id": p.client_id,
               "iat": now - 60, "exp": now + 1800}
     return {kid: issuer.sign_rs256({"alg": "RS256", "typ": p.expected_typ, "kid": kid},
                                    {**claims, "jti": f"j-rot-{kid}"},

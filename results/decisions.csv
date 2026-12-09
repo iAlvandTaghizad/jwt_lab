@@ -11,6 +11,7 @@ pyjwt,A_misused,C02,missing_iss,reject,True,,FN
 pyjwt,A_misused,C03,wrong_aud,reject,True,,FN
 pyjwt,A_misused,C04,missing_aud,reject,True,,FN
 pyjwt,A_misused,C05,missing_jti,reject,True,,FN
+pyjwt,A_misused,C06,missing_client_id,reject,True,,FN
 pyjwt,A_misused,S01,tampered_payload,reject,False,InvalidSignatureError,TP
 pyjwt,A_misused,S02,alg_none,reject,False,InvalidKeyError,TP
 pyjwt,A_misused,S03,alg_confusion,reject,False,InvalidKeyError,TP
@@ -31,6 +32,7 @@ pyjwt,B_defaults,C02,missing_iss,reject,True,,FN
 pyjwt,B_defaults,C03,wrong_aud,reject,False,InvalidAudienceError,TP
 pyjwt,B_defaults,C04,missing_aud,reject,False,MissingRequiredClaimError,TP
 pyjwt,B_defaults,C05,missing_jti,reject,True,,FN
+pyjwt,B_defaults,C06,missing_client_id,reject,True,,FN
 pyjwt,B_defaults,S01,tampered_payload,reject,False,InvalidSignatureError,TP
 pyjwt,B_defaults,S02,alg_none,reject,False,InvalidAlgorithmError,TP
 pyjwt,B_defaults,S03,alg_confusion,reject,False,InvalidAlgorithmError,TP
@@ -51,6 +53,7 @@ pyjwt,C_explicit,C02,missing_iss,reject,False,MissingRequiredClaimError,TP
 pyjwt,C_explicit,C03,wrong_aud,reject,False,InvalidAudienceError,TP
 pyjwt,C_explicit,C04,missing_aud,reject,False,MissingRequiredClaimError,TP
 pyjwt,C_explicit,C05,missing_jti,reject,False,MissingRequiredClaimError,TP
+pyjwt,C_explicit,C06,missing_client_id,reject,False,MissingRequiredClaimError,TP
 pyjwt,C_explicit,S01,tampered_payload,reject,False,InvalidSignatureError,TP
 pyjwt,C_explicit,S02,alg_none,reject,False,InvalidAlgorithmError,TP
 pyjwt,C_explicit,S03,alg_confusion,reject,False,InvalidAlgorithmError,TP
@@ -71,6 +74,7 @@ pyjwt,D_hardened,C02,missing_iss,reject,False,MissingRequiredClaimError,TP
 pyjwt,D_hardened,C03,wrong_aud,reject,False,InvalidAudienceError,TP
 pyjwt,D_hardened,C04,missing_aud,reject,False,MissingRequiredClaimError,TP
 pyjwt,D_hardened,C05,missing_jti,reject,False,MissingRequiredClaimError,TP
+pyjwt,D_hardened,C06,missing_client_id,reject,False,MissingRequiredClaimError,TP
 pyjwt,D_hardened,S01,tampered_payload,reject,False,InvalidSignatureError,TP
 pyjwt,D_hardened,S02,alg_none,reject,False,UntrustedKid,TP
 pyjwt,D_hardened,S03,alg_confusion,reject,False,InvalidAlgorithmError,TP
@@ -91,6 +95,7 @@ joserfc,A_misused,C02,missing_iss,reject,True,,FN
 joserfc,A_misused,C03,wrong_aud,reject,True,,FN
 joserfc,A_misused,C04,missing_aud,reject,True,,FN
 joserfc,A_misused,C05,missing_jti,reject,True,,FN
+joserfc,A_misused,C06,missing_client_id,reject,True,,FN
 joserfc,A_misused,S01,tampered_payload,reject,False,BadSignatureError,TP
 joserfc,A_misused,S02,alg_none,reject,True,,FN
 joserfc,A_misused,S03,alg_confusion,reject,False,InvalidKeyTypeError,TP
@@ -111,6 +116,7 @@ joserfc,B_defaults,C02,missing_iss,reject,True,,FN
 joserfc,B_defaults,C03,wrong_aud,reject,False,InvalidClaimError,TP
 joserfc,B_defaults,C04,missing_aud,reject,False,MissingClaimError,TP
 joserfc,B_defaults,C05,missing_jti,reject,True,,FN
+joserfc,B_defaults,C06,missing_client_id,reject,True,,FN
 joserfc,B_defaults,S01,tampered_payload,reject,False,BadSignatureError,TP
 joserfc,B_defaults,S02,alg_none,reject,False,UnsupportedAlgorithmError,TP
 joserfc,B_defaults,S03,alg_confusion,reject,False,UnsupportedAlgorithmError,TP
@@ -131,6 +137,7 @@ joserfc,C_explicit,C02,missing_iss,reject,False,MissingClaimError,TP
 joserfc,C_explicit,C03,wrong_aud,reject,False,InvalidClaimError,TP
 joserfc,C_explicit,C04,missing_aud,reject,False,MissingClaimError,TP
 joserfc,C_explicit,C05,missing_jti,reject,False,MissingClaimError,TP
+joserfc,C_explicit,C06,missing_client_id,reject,False,MissingClaimError,TP
 joserfc,C_explicit,S01,tampered_payload,reject,False,BadSignatureError,TP
 joserfc,C_explicit,S02,alg_none,reject,False,UnsupportedAlgorithmError,TP
 joserfc,C_explicit,S03,alg_confusion,reject,False,UnsupportedAlgorithmError,TP
@@ -151,6 +158,7 @@ joserfc,D_hardened,C02,missing_iss,reject,False,MissingClaimError,TP
 joserfc,D_hardened,C03,wrong_aud,reject,False,InvalidClaimError,TP
 joserfc,D_hardened,C04,missing_aud,reject,False,MissingClaimError,TP
 joserfc,D_hardened,C05,missing_jti,reject,False,MissingClaimError,TP
+joserfc,D_hardened,C06,missing_client_id,reject,False,MissingClaimError,TP
 joserfc,D_hardened,S01,tampered_payload,reject,False,BadSignatureError,TP
 joserfc,D_hardened,S02,alg_none,reject,False,UntrustedKid,TP
 joserfc,D_hardened,S03,alg_confusion,reject,False,UnsupportedAlgorithmError,TP

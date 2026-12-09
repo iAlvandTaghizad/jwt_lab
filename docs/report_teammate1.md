@@ -23,7 +23,7 @@ files; the repo only holds synthetic lab keys and tokens, but please review.
 
 ### joserfc results and comparison with PyJWT
 
-We ran the same 20 labeled tokens (3 valid, 17 that the policy in
+We ran the same 21 labeled tokens (3 valid, 18 that the policy in
 `docs/policy.md` says must be rejected) through PyJWT 2.15.0 and joserfc 1.8.0
 in four configurations: A_misused (typical mistakes), B_defaults (minimum
 arguments), C_explicit (every relevant option set from the policy) and
@@ -33,7 +33,7 @@ D_hardened (C plus header, revocation and token-age checks).
 claims in one call. joserfc's `decode()` verifies only the signature; `exp`,
 `nbf`, `iat`, `iss` and `aud` are checked in a separate step,
 `JWTClaimsRegistry.validate()`. A developer who stops after `decode()` gets no
-claim checks: in a separate measurement (`experiments/joserfc_decode_only.py`) this variant accepted 11 of the 17 bad
+claim checks: in a separate measurement (`experiments/joserfc_decode_only.py`) this variant accepted 12 of the 18 bad
 tokens. The docstring of `jwt.decode` in 1.8.0 still says it also validates the
 claims, which is easy to misread. For B_defaults we gave both libraries the same
 three inputs (key, algorithms, audience) and added the registry step for
@@ -41,12 +41,12 @@ joserfc (`docs/policy.md`).
 
 **Results.** The counts are identical for both libraries in every configuration:
 
-| Config | Bad rejected (of 17) | Bad accepted (FN) | Valid accepted (of 3) | Valid rejected (FP) |
+| Config | Bad rejected (of 18) | Bad accepted (FN) | Valid accepted (of 3) | Valid rejected (FP) |
 |---|---|---|---|---|
-| A_misused | 7 | 10 | 1 | 2 |
-| B_defaults | 10 | 7 | 1 | 2 |
-| C_explicit | 14 | 3 | 3 | 0 |
-| D_hardened | 17 | 0 | 3 | 0 |
+| A_misused | 7 | 11 | 1 | 2 |
+| B_defaults | 10 | 8 | 1 | 2 |
+| C_explicit | 15 | 3 | 3 | 0 |
+| D_hardened | 18 | 0 | 3 | 0 |
 
 Only two individual decisions differ, both in A_misused. S02 (`alg=none`):
 joserfc accepts it, because the algorithm list taken from the token header
@@ -83,10 +83,10 @@ https://jose.authlib.org/en/api/jwt ; our own measurements (`results/`).
 
 ### Slide 1: Same tokens, same policy, two libraries
 
-- 20 labeled tokens (3 valid, 17 bad), 4 configurations: A misused, B defaults, C explicit, D hardened
+- 21 labeled tokens (3 valid, 18 bad), 4 configurations: A misused, B defaults, C explicit, D hardened
 - PyJWT `decode()`: signature **and** claims
 - joserfc `decode()`: signature **only**; claims need `JWTClaimsRegistry.validate()`
-- joserfc with `decode()` alone accepted 11 of 17 bad tokens
+- joserfc with `decode()` alone accepted 12 of 18 bad tokens
 
 Say: the libraries differ in design, not in strictness; the risk is forgetting the second step.
 
@@ -94,8 +94,8 @@ Say: the libraries differ in design, not in strictness; the risk is forgetting t
 
 | Config | FN (bad accepted) | FP (valid rejected) |
 |---|---|---|
-| A_misused | 10 | 2 |
-| B_defaults | 7 | 2 |
+| A_misused | 11 | 2 |
+| B_defaults | 8 | 2 |
 | C_explicit | 3 | 0 |
 | D_hardened | 0 | 0 |
 

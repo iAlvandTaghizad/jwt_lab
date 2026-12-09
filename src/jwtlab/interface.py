@@ -33,11 +33,12 @@ class Policy:
     issuer: str = "https://idp.lab.local"
     audience: str = "api://orders"
     algorithms: tuple[str, ...] = ("RS256",)
-    required_claims: tuple[str, ...] = ("exp", "iat", "iss", "aud", "sub", "jti")
+    required_claims: tuple[str, ...] = ("exp", "iat", "iss", "aud", "sub", "client_id", "jti")
     leeway_s: int = 30            # tolerated clock skew
     max_age_s: int = 3600         # max token age based on iat
     expected_typ: str = "at+jwt"  # RFC 9068 access-token type
     trusted_kids: tuple[str, ...] = ("k1",)
+    client_id: str = "orders-web"  # OAuth client the lab tokens are issued to
 
 
 @dataclass
