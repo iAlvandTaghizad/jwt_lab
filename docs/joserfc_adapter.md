@@ -76,7 +76,8 @@ differ, because the two libraries name their errors differently.
 If a developer calls only `jwt.decode(token, key, algorithms=["RS256"])` and
 never runs the registry, joserfc accepts 11 of the 17 bad tokens (T01 to T04,
 C01 to C05, L01, L02): expired, not yet valid, wrong issuer, wrong audience and
-others. This was measured separately and is not part of `CONFIGS`, because the
+others. Reproduce with `PYTHONPATH=src python experiments/joserfc_decode_only.py`
+(writes `results/joserfc_decode_only.csv`). It is not part of `CONFIGS`, because the
 config names are fixed across libraries.
 
 ## Limitations

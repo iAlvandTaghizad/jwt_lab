@@ -20,9 +20,11 @@ src/jwtlab/
   hardening.py      policy checks libraries don't do (typ, kid, revocation, max age)
   adapters/         one module per library, configs A_misused..D_hardened
   evaluate.py       runs everything, writes results/
+  revocation.py     revocation-delay simulation (used by experiments/)
+  rotation.py       key-rotation / JWKS-cache simulation (used by experiments/)
 tests/              pytest regression tests
 bench/              latency benchmark
-experiments/        revocation + key rotation experiments
+experiments/        revocation + key rotation experiments, joserfc decode-only check
 docs/               policy (oracle), task briefs, mapping, AI use
 ```
 
@@ -38,8 +40,13 @@ pip install -r requirements.txt
 ```bash
 pytest -q                                  # regression tests
 PYTHONPATH=src python -m jwtlab.evaluate   # writes results/*.csv, prints tables
+PYTHONPATH=src python bench/latency.py     # latency benchmark (several minutes)
+PYTHONPATH=src python experiments/revocation.py
+PYTHONPATH=src python experiments/rotation.py
+PYTHONPATH=src python experiments/joserfc_decode_only.py
 ```
-(Windows PowerShell: `$env:PYTHONPATH="src"; python -m jwtlab.evaluate`)
+(Windows PowerShell: set `$env:PYTHONPATH="src"` once, then run the same commands
+without the `PYTHONPATH=src` prefix.)
 
 ## Outputs
 | File | Content |
@@ -48,5 +55,12 @@ PYTHONPATH=src python -m jwtlab.evaluate   # writes results/*.csv, prints tables
 | results/decisions.csv | one row per library × config × case |
 | results/summary.csv | TP / FN / TN / FP per library × config |
 | results/by_class.csv | result per case and config |
+| results/latency.csv | validation latency per library × config × case (`bench/latency.py`) |
+| results/revocation_*.csv | revocation delay per strategy, and per-request cost |
+| results/rotation_*.csv | new-key gap, old-key window, JWKS fetches per cache setting |
+| results/joserfc_decode_only.csv | joserfc with `decode()` only, per case |
+
+Write-ups: `docs/joserfc_adapter.md`, `docs/latency_benchmark.md`,
+`docs/lifecycle_experiments.md`.
 
 FN = a bad token was **accepted** (security failure). FP = a valid token was **rejected**.

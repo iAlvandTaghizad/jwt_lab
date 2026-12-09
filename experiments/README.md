@@ -1,21 +1,20 @@
-# Lifecycle experiments (owner: Ali)
+# Experiments
 
-Not implemented yet. Planned design:
+Run from the repo root with `PYTHONPATH=src` (PowerShell: `$env:PYTHONPATH="src"`).
 
-## revocation.py — revocation delay
-Revoke a token at time t0 and measure how long until the system first rejects it.
-Strategies:
-1. **Short lifetime only:** no revocation list; delay = remaining lifetime (exp - t0). Vary lifetime: 1, 5, 15, 60 min.
-2. **jti denylist:** checked on every request; delay ≈ propagation time of the list to the validator (simulate a sync interval: 0, 10, 60 s).
-3. **Introspection (RFC 7662 style):** a local endpoint answers active/inactive, with a response cache; delay = cache TTL. Also measure the added latency per request.
+| Script | Question | Output | Write-up |
+|---|---|---|---|
+| `revocation.py` | How long is a revoked token still accepted (lifetime only, jti denylist, introspection), and what does each mechanism cost per request? | `results/revocation_delay.csv`, `revocation_summary.csv`, `revocation_latency.csv` | `docs/lifecycle_experiments.md` |
+| `rotation.py` | During a k0 → k1 rotation, how long are valid tokens rejected and how long does the retired key still work, depending on the JWKS cache? | `results/rotation_runs.csv`, `rotation_summary.csv` | `docs/lifecycle_experiments.md` |
+| `joserfc_decode_only.py` | What does joserfc accept if only `decode()` is called, without the claims registry? | `results/joserfc_decode_only.csv` | `docs/joserfc_adapter.md` |
 
-Report: delay, extra latency per request, extra state the validator must hold.
+```bash
+PYTHONPATH=src python experiments/revocation.py          # ~1-2 min (--quick for a smoke run)
+PYTHONPATH=src python experiments/rotation.py            # a few seconds
+PYTHONPATH=src python experiments/joserfc_decode_only.py # a second
+```
 
-## rotation.py — key rotation
-Simulate a local JWKS with a validator-side cache (lifespan L). Rotate k0 → k1 at t0.
-Measure:
-- **new-key gap:** how long tokens signed with the new key are wrongly rejected (cache still old)
-- **old-key window:** how long tokens signed with the retired key are still accepted
-
-Vary L (e.g. 0, 60, 300, 3600 s) and compare the "refetch on unknown kid" behaviour vs fixed cache.
-Use simulated time (pass `now` explicitly) so runs are fast and repeatable.
+The experiment logic lives in `src/jwtlab/revocation.py` and
+`src/jwtlab/rotation.py` and is tested in `tests/test_lifecycle.py`. Both
+experiments use simulated time with the real `D_hardened` validators; see the
+module docstrings for how.

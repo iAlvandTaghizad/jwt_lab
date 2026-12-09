@@ -43,7 +43,7 @@ Why this definition:
   not from us giving one library more or less information.
 - The registry step is included because the joserfc documentation presents it as
   the way to check claims. A developer who stops after `decode()` gets no claim
-  checks at all. We measured that variant separately (see
+  checks at all. We measured that variant separately (`experiments/joserfc_decode_only.py`, see
   `docs/joserfc_adapter.md`, "decode-only variant") but it is not a registered
   config, because the config names are fixed across libraries.
 

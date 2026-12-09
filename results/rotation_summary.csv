@@ -1,0 +1,29 @@
+library,scenario,cache_s,runs,mean_new_key_gap_s,max_new_key_gap_s,mean_old_key_window_s,max_old_key_window_s,mean_fetches_per_h
+pyjwt,fixed,0,1,0,0,0,0,7200.0
+pyjwt,refetch_unknown,0,1,0,0,0,0,7200.0
+pyjwt,fixed,60,10,30,57,30,57,60.0
+pyjwt,refetch_unknown,60,10,0,0,1,1,3600.0
+pyjwt,"fixed, prepublish=60s",60,10,0,0,30,57,60.0
+pyjwt,fixed,300,10,150,285,150,285,12.0
+pyjwt,refetch_unknown,300,10,0,0,1,1,3600.0
+pyjwt,"fixed, prepublish=300s",300,10,0,0,150,285,11.9
+pyjwt,fixed,3600,10,1800,3420,1800,3420,1.0
+pyjwt,refetch_unknown,3600,10,0,0,1,1,3600.0
+pyjwt,"fixed, prepublish=3600s",3600,10,0,0,1800,3420,1.0
+pyjwt,"fixed, unknown-kid flood",300,10,150,285,150,285,12.0
+pyjwt,"refetch_unknown, unknown-kid flood",300,10,0,0,1,1,7200.0
+pyjwt,"refetch_unknown, min_refetch=60s, unknown-kid flood",300,10,30,45,31,46,60.0
+joserfc,fixed,0,1,0,0,0,0,7200.0
+joserfc,refetch_unknown,0,1,0,0,0,0,7200.0
+joserfc,fixed,60,10,30,57,30,57,60.0
+joserfc,refetch_unknown,60,10,0,0,1,1,3600.0
+joserfc,"fixed, prepublish=60s",60,10,0,0,30,57,60.0
+joserfc,fixed,300,10,150,285,150,285,12.0
+joserfc,refetch_unknown,300,10,0,0,1,1,3600.0
+joserfc,"fixed, prepublish=300s",300,10,0,0,150,285,11.9
+joserfc,fixed,3600,10,1800,3420,1800,3420,1.0
+joserfc,refetch_unknown,3600,10,0,0,1,1,3600.0
+joserfc,"fixed, prepublish=3600s",3600,10,0,0,1800,3420,1.0
+joserfc,"fixed, unknown-kid flood",300,10,150,285,150,285,12.0
+joserfc,"refetch_unknown, unknown-kid flood",300,10,0,0,1,1,7200.0
+joserfc,"refetch_unknown, min_refetch=60s, unknown-kid flood",300,10,30,45,31,46,60.0
