@@ -66,7 +66,7 @@ def mint(ctx: ValidationContext, sim_t: int, lifetime_s: int, jti: str) -> tuple
     now = int(time.time())
     iat = now - sim_t
     claims = {"iss": p.issuer, "aud": p.audience, "sub": "user-1001",
-              "iat": iat, "exp": iat + lifetime_s, "jti": jti}
+              "client_id": p.client_id, "iat": iat, "exp": iat + lifetime_s, "jti": jti}
     header = {"alg": "RS256", "typ": p.expected_typ, "kid": p.trusted_kids[0]}
     return issuer.sign_rs256(header, claims, ctx.current_key.private_pem), now
 

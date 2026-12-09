@@ -1,9 +1,9 @@
 library,strategy,variant,median_us,p95_us,n
-pyjwt,lifetime,"D_hardened, empty denylist",182.4,328.5,3000
-pyjwt,denylist,"D_hardened, denylist of 10000 jtis",181.9,344.7,3000
-pyjwt,introspection,cache hit (local lookup),182.8,341.9,3000
-pyjwt,introspection,cache miss (HTTP POST to 127.0.0.1),701.8,1344.5,3000
-joserfc,lifetime,"D_hardened, empty denylist",176.3,328.3,3000
-joserfc,denylist,"D_hardened, denylist of 10000 jtis",176.6,324.4,3000
-joserfc,introspection,cache hit (local lookup),176.5,332.2,3000
-joserfc,introspection,cache miss (HTTP POST to 127.0.0.1),693.6,1246.9,3000
+pyjwt,lifetime,"D_hardened, empty denylist",186.3,334.8,3000
+pyjwt,denylist,"D_hardened, denylist of 10000 jtis",186.6,348.1,3000
+pyjwt,introspection,cache hit (local lookup),185.5,346.0,3000
+pyjwt,introspection,cache miss (HTTP POST to 127.0.0.1),732.6,1398.2,3000
+joserfc,lifetime,"D_hardened, empty denylist",182.2,335.4,3000
+joserfc,denylist,"D_hardened, denylist of 10000 jtis",180.8,332.2,3000
+joserfc,introspection,cache hit (local lookup),185.9,349.1,3000
+joserfc,introspection,cache miss (HTTP POST to 127.0.0.1),730.3,1391.1,3000

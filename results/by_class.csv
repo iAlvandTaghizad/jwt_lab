@@ -11,6 +11,7 @@ C02,missing_iss,reject,FN,FN,ok,ok,FN,FN,ok,ok
 C03,wrong_aud,reject,FN,ok,ok,ok,FN,ok,ok,ok
 C04,missing_aud,reject,FN,ok,ok,ok,FN,ok,ok,ok
 C05,missing_jti,reject,FN,FN,ok,ok,FN,FN,ok,ok
+C06,missing_client_id,reject,FN,FN,ok,ok,FN,FN,ok,ok
 S01,tampered_payload,reject,ok,ok,ok,ok,ok,ok,ok,ok
 S02,alg_none,reject,ok,ok,ok,ok,FN,ok,ok,ok
 S03,alg_confusion,reject,ok,ok,ok,ok,ok,ok,ok,ok

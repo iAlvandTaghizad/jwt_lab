@@ -35,6 +35,7 @@ def _claims(policy: Policy, now: int, jti: str, **overrides) -> dict:
         "iss": policy.issuer,
         "aud": policy.audience,
         "sub": "user-1001",
+        "client_id": policy.client_id,
         "iat": now - 60,
         "exp": now + 600,
         "jti": jti,
@@ -89,6 +90,8 @@ def build_corpus(ctx: ValidationContext, now: int | None = None) -> list[Case]:
     add("C04", "missing_aud", "reject", rs(_claims(p, now, "j-C04", aud=None)), "No aud claim")
     add("C05", "missing_jti", "reject", rs({k: v for k, v in _claims(p, now, "x").items() if k != "jti"}),
         "No jti: cannot be revoked individually")
+    add("C06", "missing_client_id", "reject", rs(_claims(p, now, "j-C06", client_id=None)),
+        "No client_id claim (required by RFC 9068 §2.2)")
 
     # ---- signature / algorithm attacks
     good = rs(_claims(p, now, "j-S01"))

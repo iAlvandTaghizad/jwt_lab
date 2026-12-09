@@ -11,7 +11,7 @@ when its decision matches the label.
 | Key-carrying headers (`jwk`, `jku`, `x5u`, `x5c`) | ignored / rejected | RFC 8725 §3.10 |
 | Issuer | `https://idp.lab.local`, required | RFC 7519 §4.1.1, RFC 8725 §3.8 |
 | Audience | `api://orders`, required | RFC 7519 §4.1.3, RFC 8725 §3.9 |
-| Required claims | exp, iat, iss, aud, sub, jti | RFC 9068 §2.2 |
+| Required claims | exp, iat, iss, aud, sub, client_id, jti | RFC 9068 §2.2 |
 | Clock skew leeway | 30 s | RFC 7519 §4.1.4 ("small leeway") |
 | Max token age (now − iat) | 3600 s | local policy |
 | `typ` header | `at+jwt` | RFC 9068 §2.1, RFC 8725 §3.11 |

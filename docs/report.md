@@ -17,12 +17,12 @@ asked how often two Python JWT libraries, PyJWT 2.15.0 and joserfc 1.8.0,
 accept tokens that a validation policy based on RFC 8725 says must be rejected,
 and how that changes from a misused configuration (A), through library
 defaults (B) and explicit configuration (C), to a hardened validator (D) that
-adds header, token-age and revocation checks. On a labeled corpus of 20 tokens
-(3 valid, 17 bad), library defaults accepted 7 of the 17 bad tokens, explicit
+adds header, token-age and revocation checks. On a labeled corpus of 21 tokens
+(3 valid, 18 bad), library defaults accepted 8 of the 18 bad tokens, explicit
 configuration 3 and the hardened validator none, with identical counts for both
 libraries. All six signature and algorithm attacks were rejected as soon as the
 allowed algorithm was fixed; the failures were in claim and policy checks
-(missing `exp`, wrong or missing issuer, missing `jti`, token age, `typ`,
+(missing `exp`, wrong or missing issuer, missing `client_id` or `jti`, token age, `typ`,
 revocation). Hardening added about 3.5 µs (3%) per validation. In two
 lifecycle experiments we measured that, without a revocation mechanism, a
 revoked token stays usable for the rest of its lifetime plus the clock-skew
@@ -56,7 +56,7 @@ with self-contained tokens, and we measure the trade-offs of common strategies.
 - **RQ3.** What do revocation and key-rotation strategies cost in delay (how long
   a revoked token or retired key keeps working) and in latency or load?
 
-**Contributions.** (1) A policy oracle and a labeled 20-token corpus built with an
+**Contributions.** (1) A policy oracle and a labeled 21-token corpus built with an
 issuer independent of the libraries under test; (2) four comparable configurations
 for PyJWT and joserfc and their measured accept/reject decisions; (3) a latency
 benchmark; (4) two lifecycle simulations that use the real validators; (5) all
@@ -104,7 +104,7 @@ Every token's expected label follows from one policy (`docs/policy.md`,
 | Trusted signing key | `kid` k1 only (k0 retired) | RFC 8725 §3.1, §3.10 |
 | Key-carrying headers (`jwk`, `jku`, `x5u`, `x5c`) | rejected | RFC 8725 §3.10 |
 | Issuer / audience | `https://idp.lab.local` / `api://orders`, required | RFC 7519 §4.1, RFC 8725 §3.8–3.9 |
-| Required claims | exp, iat, iss, aud, sub, jti | RFC 9068 §2.2 (without `client_id`, see §8) |
+| Required claims | exp, iat, iss, aud, sub, client_id, jti | RFC 9068 §2.2 |
 | Clock-skew leeway | 30 s | RFC 7519 §4.1.4 |
 | Max token age (now − iat) | 3600 s | local policy |
 | `typ` header | `at+jwt` | RFC 9068 §2.1, RFC 8725 §3.11 |
@@ -112,11 +112,11 @@ Every token's expected label follows from one policy (`docs/policy.md`,
 
 ### 4.2 Token corpus
 
-The corpus (`src/jwtlab/corpus.py`) has 20 cases: 3 valid tokens (one plain,
+The corpus (`src/jwtlab/corpus.py`) has 21 cases: 3 valid tokens (one plain,
 one with `iat` 20 s in the future, one expired 10 s ago, both inside the
-leeway) and 17 bad tokens in four groups: time (expired, no `exp`, not yet
+leeway) and 18 bad tokens in four groups: time (expired, no `exp`, not yet
 valid, too old), claims (wrong/missing `iss`, wrong/missing `aud`, missing
-`jti`), signature and algorithm (tampered payload, `alg: none`, RS256→HS256 key
+`client_id`, missing `jti`), signature and algorithm (tampered payload, `alg: none`, RS256→HS256 key
 confusion, attacker key, embedded `jwk`, retired key) and lifecycle/type (wrong
 `typ`, revoked `jti`). The tokens are signed by our own minimal issuer built
 directly on `cryptography` (`src/jwtlab/issuer.py`), not by the libraries under
@@ -194,11 +194,11 @@ Library versions are pinned in `requirements.txt`: PyJWT 2.15.0, joserfc
 
 Source: `results/summary.csv`, `results/by_class.csv`.
 
-| Config | Bad tokens accepted (FN, of 17) | Valid tokens rejected (FP, of 3) | Accuracy |
+| Config | Bad tokens accepted (FN, of 18) | Valid tokens rejected (FP, of 3) | Accuracy |
 |---|---|---|---|
-| A_misused | 10 (59%) | 2 | 0.40 |
-| B_defaults | 7 (41%) | 2 | 0.55 |
-| C_explicit | 3 (18%) | 0 | 0.85 |
+| A_misused | 11 (61%) | 2 | 0.38 |
+| B_defaults | 8 (44%) | 2 | 0.52 |
+| C_explicit | 3 (17%) | 0 | 0.86 |
 | D_hardened | 0 | 0 | 1.00 |
 
 The counts are **identical for PyJWT and joserfc** in every configuration.
@@ -213,7 +213,7 @@ same in both libraries):
 | T04 too old (iat 2 days ago) | FN = | FN = | FN = | ok |
 | C01 / C02 wrong / missing issuer | FN = | FN = | ok | ok |
 | C03 / C04 wrong / missing audience | FN = | ok | ok | ok |
-| C05 no `jti` | FN = | FN = | ok | ok |
+| C05 / C06 no `jti` / no `client_id` | FN = | FN = | ok | ok |
 | S02 `alg: none` | joserfc FN, PyJWT ok | ok | ok | ok |
 | S05 embedded `jwk` | PyJWT FN, joserfc ok* | ok | ok | ok |
 | L01 wrong `typ`, L02 revoked | FN = | FN = | FN = | ok |
@@ -224,8 +224,8 @@ same in both libraries):
 attacker's token (`docs/joserfc_adapter.md`).
 
 **joserfc without the claims step.** A developer who calls only
-`jwt.decode()` and never runs `JWTClaimsRegistry.validate()` accepts **11 of
-the 17** bad tokens (all time, claim and lifecycle cases), while still rejecting
+`jwt.decode()` and never runs `JWTClaimsRegistry.validate()` accepts **12 of
+the 18** bad tokens (all time, claim and lifecycle cases), while still rejecting
 all six signature/algorithm attacks (`experiments/joserfc_decode_only.py`,
 `results/joserfc_decode_only.csv`). The docstring of `jwt.decode` in 1.8.0
 says it also validates the claims, which makes this mistake easy to make.
@@ -262,8 +262,8 @@ Delay in seconds over 20 revocation moments; identical for both libraries.
 | Introspection | cache TTL 0 / 10 / 60 s | 0 / 2.9 / 35.4 | 0 / 9 / 56 |
 
 Cost per request (Windows PC, median µs, PyJWT / joserfc): D_hardened alone
-182 / 176; with a 10 000-entry denylist 182 / 177; introspection cache hit
-183 / 177; **introspection cache miss over local HTTP 702 / 694**.
+186 / 182; with a 10 000-entry denylist 187 / 181; introspection cache hit
+186 / 186; **introspection cache miss over local HTTP 733 / 730**.
 
 ### 5.4 RQ3: key rotation
 
@@ -287,11 +287,11 @@ attacker key, embedded key, retired key. The well-known JWT attacks are
 therefore largely solved at library level, provided the developer passes the
 algorithm list. What defaults did *not* enforce is the policy: a token without
 `exp` (which never expires), a token from a foreign issuer, a token without
-`jti`. These are accepted because the library cannot know the policy, and
+`client_id` or `jti`. These are accepted because the library cannot know the policy, and
 nothing forces the developer to state it.
 
 **Explicit configuration is necessary but not sufficient.** Setting every
-library option removed 4 of the 7 default failures, but three remained in both
+library option removed 5 of the 8 default failures, but three remained in both
 libraries: maximum token age, explicit typing (RFC 9068 `typ`) and revocation.
 These need application-level checks. Our hardening wrapper closed them for
 about 3.5 µs per request, so cost is no argument against it.
@@ -306,7 +306,7 @@ unsafe in both.
 
 **API design matters.** The libraries reach identical results when used
 correctly, but joserfc splits signature and claim validation into two calls.
-Skipping the second call accepted 11 of 17 bad tokens. A one-call API that
+Skipping the second call accepted 12 of 18 bad tokens. A one-call API that
 validates claims by default (PyJWT) is harder to misuse in this specific way.
 
 **Strict defaults cause false rejects that invite weakening.** With the default
@@ -319,7 +319,7 @@ how long a stolen or revoked token works is a short lifetime: the worst case is
 lifetime + leeway. A denylist bounds the delay by its sync interval at almost
 no per-request cost, but every validator must hold the list. Introspection
 gives the same bound with a cache, but every cache miss is a network call to the
-issuer (520 µs extra even over localhost) and creates a runtime dependency on
+issuer (about 550 µs extra even over localhost) and creates a runtime dependency on
 it. For key rotation, a JWKS cache of lifespan L means valid users with new
 tokens can be locked out for up to L, and a retired key keeps working for up to
 L. Pre-publishing the new key for at least L removes the lockout for free, but
@@ -336,7 +336,7 @@ partly covered, or not covered; list the uncovered ones as limitations._
 
 ## 8. Threats to validity and limitations
 
-- **The corpus is ours.** "7 of 17" is a fraction of the failure classes we
+- **The corpus is ours.** "8 of 18" is a fraction of the failure classes we
   chose, one token per class, not a frequency in real systems. Different or
   more cases would change the percentages; the per-class results are the
   more robust finding.
@@ -345,8 +345,6 @@ partly covered, or not covered; list the uncovered ones as limitations._
 - **Configuration definitions are judgment calls,** especially B_defaults for
   joserfc (§4.3). We documented each choice; the decode-only variant shows how
   much the definition matters.
-- **The policy omits `client_id`,** which RFC 9068 §2.2 also requires; no
-  test case covers it.
 - **Timing** comes from single machines with warm caches; absolute numbers
   differ between machines, so only relative results should be compared.
 - **The lifecycle experiments are simulations** with steady traffic and
@@ -377,7 +375,7 @@ declaration from teammate 2, and Ali's row of 2026-11-23.]**
 
 ```bash
 pip install -r requirements.txt
-pytest -q                                            # 249 tests
+pytest -q                                            # 259 tests
 PYTHONPATH=src python -m jwtlab.evaluate             # RQ1
 PYTHONPATH=src python bench/latency.py               # RQ2
 PYTHONPATH=src python experiments/revocation.py      # RQ3 revocation
@@ -393,7 +391,7 @@ vary by machine.
 With both libraries we tested, JWT security failures came from configuration
 and policy gaps, not from cryptography. Library defaults rejected every
 signature and algorithm attack once the algorithm was pinned, but still
-accepted 7 of 17 bad tokens; explicit configuration left 3 that no library
+accepted 8 of 18 bad tokens; explicit configuration left 3 that no library
 option covered, and a small policy wrapper closed them at a cost of about 3%.
 For the lifecycle, revocation delay is bounded by lifetime + leeway unless a
 denylist or introspection is added, and key rotation needs pre-publication for

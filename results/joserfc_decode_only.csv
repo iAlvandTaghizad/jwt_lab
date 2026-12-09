@@ -11,6 +11,7 @@ C02,missing_iss,reject,True,,FN
 C03,wrong_aud,reject,True,,FN
 C04,missing_aud,reject,True,,FN
 C05,missing_jti,reject,True,,FN
+C06,missing_client_id,reject,True,,FN
 S01,tampered_payload,reject,False,BadSignatureError,TP
 S02,alg_none,reject,False,UnsupportedAlgorithmError,TP
 S03,alg_confusion,reject,False,UnsupportedAlgorithmError,TP
