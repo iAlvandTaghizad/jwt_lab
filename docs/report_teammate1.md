@@ -33,7 +33,7 @@ D_hardened (C plus header, revocation and token-age checks).
 claims in one call. joserfc's `decode()` verifies only the signature; `exp`,
 `nbf`, `iat`, `iss` and `aud` are checked in a separate step,
 `JWTClaimsRegistry.validate()`. A developer who stops after `decode()` gets no
-claim checks: in a separate measurement this variant accepted 11 of the 17 bad
+claim checks: in a separate measurement (`experiments/joserfc_decode_only.py`) this variant accepted 11 of the 17 bad
 tokens. The docstring of `jwt.decode` in 1.8.0 still says it also validates the
 claims, which is easy to misread. For B_defaults we gave both libraries the same
 three inputs (key, algorithms, audience) and added the registry step for

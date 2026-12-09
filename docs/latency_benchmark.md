@@ -96,9 +96,12 @@ Times in microseconds.
    C_explicit in PyJWT (131.33 vs 127.79) and 3.7 us more in joserfc (116.62 vs
    112.92), about 3% on the valid token.
 3. **A_misused is the slowest configuration.** It reads the token header in an
-   extra step before verifying. Likely explanation, not measured on this
-   machine: on a different test machine, PyJWT's `get_unverified_header` alone
-   took about 21 us, which matches the extra time.
+   extra step before verifying. On the M1 Pro, PyJWT A_misused is 31 us (25%)
+   slower than B_defaults. A separate check on a second machine (Windows 10,
+   AMD 8-core, Python 3.14.7, `timeit`, median of 7 repeats) found that
+   `jwt.get_unverified_header` alone takes 27 to 35% of the time of a full
+   B_defaults `jwt.decode`, which fits that explanation. The absolute numbers
+   of the two machines are not comparable.
 4. **Rejected tokens are slightly faster than valid ones** (1 to 2% in PyJWT,
    4 to 6% in joserfc for B, C and D). S01 fails at the signature check, so
    the claim checks are probably skipped.
