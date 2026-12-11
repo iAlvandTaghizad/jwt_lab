@@ -8,7 +8,7 @@
 | Use explicit typing (`typ`) | RFC 8725 §3.11 | L01 | yes |
 | Access token MUST contain `client_id` | RFC 9068 §2.2 | C06 | yes |
 | Perform cryptographic verification before trusting claims | RFC 8725 §3.3 | V01, S01, S04, S06 | yes |
-| Use asymmetric algorithms when multiple parties verify tokens | RFC 8725 §3.1 | V01, S03 | partly |
+| Use asymmetric algorithms when multiple parties verify tokens | RFC 7515 §10.5 | V01, S03 | partly |
 | Use strong entropy for symmetric HMAC keys (≥256 bits) | RFC 8725 §3.5 | — | no |
 | Validate `exp` (expiration time) and reject expired tokens | RFC 7519 §4.1.4 | V01, V03, T01, T02 | yes |
 | Validate `nbf` (not before) and reject tokens not yet valid | RFC 7519 §4.1.5 | T03 | yes |
