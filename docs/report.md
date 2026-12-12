@@ -1,7 +1,7 @@
 # JWT Validation and Token Lifecycle Testing
 
 CYS5021 Cybersecurity, term project, topic 16
-Group: Ali, Naz, _teammate 2_. Date: _final date_
+Group: Ali, Naz, Nazrinha. Date: _final date_
 
 > **Draft status.** Sections marked **[TODO teammate 2]** wait for teammate 2's
 > files (sources, requirement mapping, ethics statement).
@@ -351,7 +351,7 @@ partly covered, or not covered; list the uncovered ones as limitations._
 - **The lifecycle experiments are simulations** with steady traffic and
   in-process stores and caches; network failures (issuer unreachable: fail
   open or closed?) and sparse traffic are not modelled.
-- **Reproduction from a clean setup.** On Dec 10, teammate 2 followed
+- **Reproduction from a clean setup.** On Dec 10, Nazrinha (teammate 2) followed
   `README.md` from a fresh ZIP download of `main` and a new virtual environment
   (Windows 11, Python 3.11.9, `cmd.exe`; a different OS and Python version from
   the benchmark machine; details in `docs/reproduction_check.md`). All nine steps
@@ -417,7 +417,7 @@ than the choice of library did for speed.**
 |---|---|
 | Ali | Project design, policy and corpus, PyJWT adapter, evaluator, hardening, lifecycle experiments, report integration |
 | Naz | joserfc adapter and its analysis, latency benchmark, joserfc/latency report section and slides |
-| _teammate 2_ | Literature and sources, requirement mapping, reproduction check, ethics statement, AI-use declaration, related-work slides |
+| Nazrinha | Literature and sources (`docs/sources.md`, 14 sources), requirement mapping, reproduction check, ethics statement, AI-use declaration, related-work slides |
 
 ## References
 
