@@ -28,6 +28,8 @@ Status: Pass (with minor Windows/CMD documentation notes)
 2. Working directory assumption: All commands assume execution from the repository root (`jwt_lab/`) so relative paths (`src`, `fixtures/keys/`, `results/`) resolve properly; this is implicit rather than stated in `README.md`.
 3. Hardware/runtime variance in outputs: `README.md` notes that `bench/latency.py` takes several minutes, but does not note that latency numbers in `results/latency.csv` and `revocation_latency.csv` are hardware-dependent and will not byte-match committed CSVs.
 
+All three were fixed in `README.md` on Dec 12 (pull request #10).
+
 ## 4. Results Comparison with Committed `results/`
 - Deterministic evaluation & simulation results (`summary.csv`, `decisions.csv`, `by_class.csv`, `joserfc_decode_only.csv`, `revocation_delay.csv`, `revocation_summary.csv`, `rotation_runs.csv`, `rotation_summary.csv`): Matched identically. Both `pyjwt` and `joserfc` achieved `18 TP / 0 FN / 3 TN / 0 FP` under `D_hardened`, and `joserfc decode()` alone accepted the exact same 12 bad tokens (`T01`–`T04`, `C01`–`C06`, `L01`–`L02`).
 - Runtime/hardware-dependent outputs (`corpus.jsonl`, `latency.csv`, `revocation_latency.csv`): Token timestamps in `corpus.jsonl` reflect current execution time (`now`), and median/p95 microsecond latencies differ slightly from committed values due to local CPU/OS differences, as expected.
