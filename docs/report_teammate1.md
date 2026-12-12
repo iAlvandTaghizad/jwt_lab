@@ -64,13 +64,13 @@ less than 1%.
 
 | Config | PyJWT | joserfc |
 |---|---|---|
-| A_misused | 157.88 (161.12) | 115.08 (117.92) |
-| B_defaults | 126.71 (129.54) | 110.12 (112.88) |
-| C_explicit | 127.79 (130.62) | 112.92 (115.71) |
-| D_hardened | 131.33 (134.25) | 116.62 (119.42) |
+| A_misused | 161.12 (163.79) | 116.00 (118.79) |
+| B_defaults | 128.75 (130.17) | 110.92 (113.25) |
+| C_explicit | 129.79 (132.92) | 114.25 (115.71) |
+| D_hardened | 133.46 (137.54) | 118.12 (124.58) |
 
-joserfc was 11 to 13% faster in B, C and D (we did not investigate why). The
-hardening checks add about 3.5 us (about 3%) in both libraries. Every
+joserfc was 11 to 14% faster in B, C and D (we did not investigate why). The
+hardening checks add about 3.8 us (about 3%) in both libraries. Every
 validation takes well under 0.2 ms, so the choice of configuration matters far
 more for security than the choice of library does for speed.
 
@@ -105,17 +105,17 @@ Say: the libraries differ in design, not in strictness; the risk is forgetting t
 
 Say: setting every library option is not enough; the policy checks have to be added.
 
-### Slide 3: Latency: hardening costs about 3.5 us
+### Slide 3: Latency: hardening costs about 3.8 us
 
 | Config | PyJWT median (us) | joserfc median (us) |
 |---|---|---|
-| A_misused | 157.88 | 115.08 |
-| B_defaults | 126.71 | 110.12 |
-| C_explicit | 127.79 | 112.92 |
-| D_hardened | 131.33 | 116.62 |
+| A_misused | 161.12 | 116.00 |
+| B_defaults | 128.75 | 110.92 |
+| C_explicit | 129.79 | 114.25 |
+| D_hardened | 133.46 | 118.12 |
 
-- joserfc 11 to 13% faster in B, C, D (reason not investigated)
-- D_hardened vs C_explicit: +3.5 us (about 3%)
+- joserfc 11 to 14% faster in B, C, D (reason not investigated)
+- D_hardened vs C_explicit: +3.8 us (about 3%)
 - Everything below 0.2 ms per validation
 - Apple M1 Pro, Python 3.15.2, 5 x 5000 calls after warm-up; two runs differ by less than 1%
 

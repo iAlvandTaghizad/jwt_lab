@@ -23,7 +23,7 @@ configuration 3 and the hardened validator none, with identical counts for both
 libraries. All six signature and algorithm attacks were rejected as soon as the
 allowed algorithm was fixed; the failures were in claim and policy checks
 (missing `exp`, wrong or missing issuer, missing `client_id` or `jti`, token age, `typ`,
-revocation). Hardening added about 3.5 µs (3%) per validation. In two
+revocation). Hardening added about 3.8 µs (3%) per validation. In two
 lifecycle experiments we measured that, without a revocation mechanism, a
 revoked token stays usable for the rest of its lifetime plus the clock-skew
 leeway, while a denylist or introspection bounds the delay by its sync interval
@@ -237,14 +237,15 @@ Median (p95) in µs for the valid token V01:
 
 | Config | PyJWT | joserfc |
 |---|---|---|
-| A_misused | 157.88 (161.12) | 115.08 (117.92) |
-| B_defaults | 126.71 (129.54) | 110.12 (112.88) |
-| C_explicit | 127.79 (130.62) | 112.92 (115.71) |
-| D_hardened | 131.33 (134.25) | 116.62 (119.42) |
+| A_misused | 161.12 (163.79) | 116.00 (118.79) |
+| B_defaults | 128.75 (130.17) | 110.92 (113.25) |
+| C_explicit | 129.79 (132.92) | 114.25 (115.71) |
+| D_hardened | 133.46 (137.54) | 118.12 (124.58) |
 
-The five repetitions of each cell differ by at most 0.48%, and two complete
-runs by less than 1%. D_hardened costs 3.5 µs (PyJWT) and 3.7 µs (joserfc)
-more than C_explicit, about 3%. joserfc was 11–13% faster in B, C and D on
+The five repetitions of each cell differ by at most 0.49%, except joserfc
+D_hardened on V01 (4.85%, one slower repetition), and two complete runs by
+less than 1%. D_hardened costs 3.7 µs (PyJWT) and 3.9 µs (joserfc)
+more than C_explicit, about 3%. joserfc was 11–14% faster in B, C and D on
 this machine; we did not investigate why. Rejected tokens (S01) were
 slightly faster than valid ones, because claim checks are skipped after a
 failed signature.
@@ -294,7 +295,7 @@ nothing forces the developer to state it.
 library option removed 5 of the 8 default failures, but three remained in both
 libraries: maximum token age, explicit typing (RFC 9068 `typ`) and revocation.
 These need application-level checks. Our hardening wrapper closed them for
-about 3.5 µs per request, so cost is no argument against it.
+about 3.8 µs per request, so cost is no argument against it.
 
 **Misuse is where the libraries differ, and the protection is partly
 accidental.** In A_misused the totals matched, but the libraries failed on
