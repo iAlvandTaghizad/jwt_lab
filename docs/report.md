@@ -1,9 +1,9 @@
 # JWT Validation and Token Lifecycle Testing
 
 CYS5021 Cybersecurity, term project, topic 16
-Group: Ali, Naz, _teammate 2_. Date: _final date_
+Group: Ali, Mehrnaz, Nazrin. Date: _final date_
 
-> **Draft status.** Sections marked **[TODO teammate 2]** wait for teammate 2's
+> **Draft status.** Sections marked **[TODO Nazrin]** wait for Nazrin's
 > files (sources, requirement mapping, ethics statement).
 > Every number in this draft comes from a file in `results/` or from a
 > write-up in `docs/`; the source is named next to each table.
@@ -80,9 +80,9 @@ of it as a reproducible repository with regression tests.
   a revocation endpoint [RFC7009] and token introspection [RFC7662], with which a
   resource server can ask the issuer whether a token is still active.
 
-## 3. Related work  **[TODO teammate 2]**
+## 3. Related work  **[TODO Nazrin]**
 
-_Insert from `docs/sources.md` (teammate 2): at least 8 sources in the report,
+_Insert from `docs/sources.md` (Nazrin): at least 8 sources in the report,
 at least 4 peer-reviewed, each opened and checked by us. Suggested structure:
 (a) JWT/JOSE attacks and their history (alg none, key confusion, embedded jwk,
 CVE-2018-0114 [CVE-2018-0114]); (b) cryptographic API misuse studies (developers
@@ -329,7 +329,7 @@ shortens the window of a retired (possibly leaked) key.** Refetching lets
 clients trigger fetches, so it needs a rate limit, which again trades load
 against a window of up to the limit.
 
-## 7. Requirement coverage  **[TODO teammate 2]**
+## 7. Requirement coverage  **[TODO Nazrin]**
 
 _Insert a summary of `docs/requirements_mapping.md`: how many RFC 8725 §3 /
 RFC 7519 §4.1 / RFC 9068 §2 MUST/SHOULD requirements are covered by test cases,
@@ -351,7 +351,7 @@ partly covered, or not covered; list the uncovered ones as limitations._
 - **The lifecycle experiments are simulations** with steady traffic and
   in-process stores and caches; network failures (issuer unreachable: fail
   open or closed?) and sparse traffic are not modelled.
-- **Reproduction from a clean setup.** On Dec 10, teammate 2 followed
+- **Reproduction from a clean setup.** On Dec 10, Nazrin followed
   `README.md` from a fresh ZIP download of `main` and a new virtual environment
   (Windows 11, Python 3.11.9, `cmd.exe`; a different OS and Python version from
   the benchmark machine; details in `docs/reproduction_check.md`). All nine steps
@@ -365,7 +365,7 @@ partly covered, or not covered; list the uncovered ones as limitations._
   it does not warn that latency numbers depend on the hardware and will not
   match the committed CSVs. All three have since been fixed in `README.md`.
 
-## 9. Ethics and data statement  **[TODO teammate 2: merge with her draft]**
+## 9. Ethics and data statement  **[TODO Nazrin: merge with her draft]**
 
 All keys, tokens, users and services in this project are synthetic and
 generated locally for the lab; the private keys under `fixtures/keys` protect
@@ -380,7 +380,7 @@ AI tools were used as recorded in `docs/ai_use.md`: Claude (Anthropic) for the
 initial repository skeleton, the joserfc adapter and benchmark drafts, the
 lifecycle experiments and review support. Each entry records what a human
 checked or changed. All results in this report were produced by running the
-code; all numbers were checked against the result files. **[TODO teammate 2: group
+code; all numbers were checked against the result files. **[TODO Nazrin: group
 declaration.]**
 
 ## 11. Reproducibility
@@ -416,8 +416,8 @@ than the choice of library did for speed.**
 | Member | Contribution |
 |---|---|
 | Ali | Project design, policy and corpus, PyJWT adapter, evaluator, hardening, lifecycle experiments, report integration |
-| Naz | joserfc adapter and its analysis, latency benchmark, joserfc/latency report section and slides |
-| _teammate 2_ | Literature and sources, requirement mapping, reproduction check, ethics statement, AI-use declaration, related-work slides |
+| Mehrnaz | joserfc adapter and its analysis, latency benchmark, joserfc/latency report section and slides |
+| Nazrin | Literature and sources (`docs/sources.md`, 14 sources), requirement mapping, reproduction check, ethics statement, AI-use declaration, related-work slides |
 
 ## References
 
@@ -437,5 +437,5 @@ Software:
 - PyJWT 2.15.0, https://pyjwt.readthedocs.io
 - joserfc 1.8.0, https://jose.authlib.org (guide: /en/guide/jwt, API: /en/api/jwt)
 
-**[TODO teammate 2]** OWASP JWT cheat sheet and at least 4 peer-reviewed
+**[TODO Nazrin]** OWASP JWT cheat sheet and at least 4 peer-reviewed
 papers from `docs/sources.md`, each opened and checked.

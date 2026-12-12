@@ -1,4 +1,4 @@
-# Teammate 1: report section and slides (Naz)
+# Mehrnaz: report section and slides
 
 This file tells Ali what was done, and holds the text for the report section
 (about one page) and for 2 to 3 slides. All numbers come from
