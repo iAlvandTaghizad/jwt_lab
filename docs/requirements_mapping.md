@@ -1,4 +1,4 @@
-# Requirement → test mapping (owner: teammate 2)
+# Requirement → test mapping (owner: Nazrin)
 
 | Requirement | RFC § | Test case(s) | Covered? |
 |---|---|---|---|

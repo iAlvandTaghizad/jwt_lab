@@ -1,4 +1,4 @@
-# Teammate 2 — evidence, requirement mapping and reproducibility
+# Nazrin — evidence, requirement mapping and reproducibility
 
 You own the literature base, the requirement-to-test mapping and the
 reproduction check. You will present related work and answer questions on it.

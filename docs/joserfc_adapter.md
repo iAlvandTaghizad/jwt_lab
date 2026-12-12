@@ -1,6 +1,6 @@
 # joserfc adapter: what it does and how it works
 
-Owner: Naz (teammate 1). File: `src/jwtlab/adapters/joserfc_adapter.py`.
+Owner: Mehrnaz. File: `src/jwtlab/adapters/joserfc_adapter.py`.
 Library under test: joserfc 1.8.0 (pinned in `requirements.txt`).
 
 ## Purpose

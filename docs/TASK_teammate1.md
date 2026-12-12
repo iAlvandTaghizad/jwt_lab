@@ -1,4 +1,4 @@
-# Teammate 1 — second library (joserfc) + latency benchmark
+# Mehrnaz — second library (joserfc) + latency benchmark
 
 You own the joserfc results and the latency numbers. You will present these
 parts and answer questions about them, so make sure you understand every line.

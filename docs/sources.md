@@ -1,4 +1,4 @@
-# Sources (owner: teammate 2)
+# Sources (owner: Nazrin)
 
 | # | Citation | Link / DOI | Type | Peer-reviewed? | Year | Why it matters for this project |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

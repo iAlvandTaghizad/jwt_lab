@@ -1,6 +1,6 @@
 # Latency benchmark: method and results
 
-Owner: Naz (teammate 1). Script: `bench/latency.py`. Output: `results/latency.csv`.
+Owner: Mehrnaz. Script: `bench/latency.py`. Output: `results/latency.csv`.
 
 ## Question
 
