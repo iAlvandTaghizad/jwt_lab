@@ -1,6 +1,6 @@
 # Reproduction Check (owner: teammate 2)
 
-Checkpoint: Dec 7  
+Checkpoint: Dec 10  
 Status: Pass (with minor Windows/CMD documentation notes)
 
 ## 1. Environment
