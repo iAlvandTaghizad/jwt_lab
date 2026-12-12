@@ -4,7 +4,7 @@ CYS5021 Cybersecurity, term project, topic 16
 Group: Ali, Naz, _teammate 2_. Date: _final date_
 
 > **Draft status.** Sections marked **[TODO teammate 2]** wait for teammate 2's
-> files (sources, requirement mapping, reproduction check, ethics statement).
+> files (sources, requirement mapping, ethics statement).
 > Every number in this draft comes from a file in `results/` or from a
 > write-up in `docs/`; the source is named next to each table.
 
@@ -351,8 +351,19 @@ partly covered, or not covered; list the uncovered ones as limitations._
 - **The lifecycle experiments are simulations** with steady traffic and
   in-process stores and caches; network failures (issuer unreachable: fail
   open or closed?) and sparse traffic are not modelled.
-- Reproduction on a clean machine: **[TODO teammate 2: summary of
-  `docs/reproduction_check.md`]**.
+- **Reproduction from a clean setup.** On Dec 10, teammate 2 followed
+  `README.md` from a fresh ZIP download of `main` and a new virtual environment
+  (Windows 11, Python 3.11.9, `cmd.exe`; a different OS and Python version from
+  the benchmark machine; details in `docs/reproduction_check.md`). All nine steps
+  succeeded: `pytest -q` gave 259 passed, and every deterministic result file
+  (the evaluation, decode-only, revocation and rotation CSVs) matched the
+  committed one exactly. D_hardened again accepted none of the 18 bad tokens
+  and rejected none of the 3 valid ones in both libraries. Only the timing
+  outputs differed, as expected. The check found three gaps in `README.md`: it
+  gives no `cmd.exe` syntax for setting `PYTHONPATH` (`set PYTHONPATH=src`),
+  it does not say that the commands must be run from the repository root, and
+  it does not warn that latency numbers depend on the hardware and will not
+  match the committed CSVs. All three have since been fixed in `README.md`.
 
 ## 9. Ethics and data statement  **[TODO teammate 2: merge with her draft]**
 
