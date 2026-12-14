@@ -1,11 +1,9 @@
 # JWT Validation and Token Lifecycle Testing
 
 CYS5021 Cybersecurity, term project, topic 16
-Group: Ali, Mehrnaz, Nazrin. Date: _final date_
+Group: Ali, Mehrnaz, Nazrin. Date: Dec 14th, 2026
 
-> **Draft status.** Sections marked **[TODO Nazrin]** wait for Nazrin's
-> files (sources, requirement mapping, ethics statement).
-> Every number in this draft comes from a file in `results/` or from a
+> Every number in this report comes from a file in `results/` or from a
 > write-up in `docs/`; the source is named next to each table.
 
 ---
@@ -80,16 +78,27 @@ of it as a reproducible repository with regression tests.
   a revocation endpoint [RFC7009] and token introspection [RFC7662], with which a
   resource server can ask the issuer whether a token is still active.
 
-## 3. Related work  **[TODO Nazrin]**
+## 3. Related work
 
-_Insert from `docs/sources.md` (Nazrin): at least 8 sources in the report,
-at least 4 peer-reviewed, each opened and checked by us. Suggested structure:
-(a) JWT/JOSE attacks and their history (alg none, key confusion, embedded jwk,
-CVE-2018-0114 [CVE-2018-0114]); (b) cryptographic API misuse studies (developers
-using secure libraries insecurely; this is the motivation for config A and B);
-(c) OAuth 2.0 security analyses; (d) token revocation. End with one paragraph:
-what this project adds (a reproducible, policy-labeled comparison of library
-defaults vs. explicit vs. hardened, plus measured lifecycle trade-offs)._
+### 3.1 JWT and JOSE attacks and hardening standards
+
+JSON Web Tokens (JWT) [RFC7519] and JSON Web Signatures (JWS) [RFC7515] encode algorithm and key metadata inside an unauthenticated JOSE header, which has enabled recurring signature-bypass vulnerabilities in real-world validators. Early attacks exploited the `alg=none` header value to strip signature verification entirely, or performed algorithm (key) confusion by switching asymmetric RS256 tokens to symmetric HS256 and signing with the server's public key [RFC8725], [OWASP]. Similarly, untrusted key-header parameters such as `jwk`, `jku`, and `x5u` [RFC7517] allow attackers to supply their own verification keys, a flaw exemplified by CVE-2018-0114 in the `node-jose` library, where an embedded `jwk` header caused the validator to trust an attacker-controlled key [CVE-2018-0114]. Penetration-testing evaluations of JWKS-based authentication confirm that signature bypass, algorithm confusion, and key-injection vectors remain prevalent when endpoints fail to enforce strict key provenance [Pratama2026], [Kolhar2026]. To counter these weaknesses, RFC 8725 establishes normative best current practices requiring explicit algorithm allowlisting, cryptographic verification prior to trusting claims, strict validation of issuer (`iss`), audience (`aud`), and explicit typing (`typ`), and rejection of untrusted embedded or remote key headers [RFC8725].
+
+### 3.2 Cryptographic API misuse and configuration errors
+
+Empirical security research shows that cryptographic failures frequently stem not from broken primitives, but from developers misusing secure libraries. In a large-scale analysis of 11,748 Android applications using cryptographic APIs, Egele et al. found that 10,327 applications (88%) made at least one cryptographic misuse mistake, such as using ECB mode (often the provider's default), a constant key or IV, or a static seed for random numbers [Egele2013]. Subsequent studies on cloud-native systems demonstrate that insecure default settings and subtle misconfigurations routinely undermine otherwise sound security components [Mitchell2024]. Specific to JWT ecosystems, differential testing across real-world JWT libraries reveals systemic validation flaws and inconsistent default behaviors when libraries parse malformed headers or optional claims [Yang2026]. These findings directly motivate why our benchmark evaluates distinct configuration profiles—comparing misused setups (`A_misused`) and minimal library defaults (`B_defaults`) against explicit policy settings (`C_explicit`)—rather than testing library implementations in isolation.
+
+### 3.3 OAuth 2.0 access token security analyses
+
+Within OAuth 2.0 deployments, bearer access tokens carry authorization grants across clients and resource servers, making token binding and claim validation critical. A formal security analysis of OAuth 2.0 by Fett et al. found previously unknown attacks, among them the IdP mix-up attack, in which a client is confused about which authorization server it is talking to, and proved the protocol secure in their model once fixes were applied [Fett2016]. Mix-up is a protocol-level form of the issuer and audience confusion that `iss` and `aud` checks prevent for tokens. To standardize protection against such threats, RFC 9068 defines a dedicated JWT profile for OAuth 2.0 access tokens requiring explicit `at+jwt` typing, mandatory `iss`, `exp`, `aud`, `sub`, `client_id`, `iat`, and `jti` claims, and strict validation rules at the resource server [RFC9068].
+
+### 3.4 Token revocation and lifecycle trade-offs
+
+Because standard JWTs are self-contained and stateless, revoking an active token before its `exp` timestamp introduces architectural trade-offs between latency and statefulness. RFC 7009 specifies an endpoint for clients to notify authorization servers when a token is no longer needed [RFC7009], while RFC 7662 defines token introspection so resource servers can query the authorization server for real-time active state and metadata [RFC7662]. However, requiring per-request remote introspection or centralized revocation lookups erodes the stateless scalability of JWTs and adds network and storage overhead, leading modern architectures to balance short-lived access tokens and refresh-token rotation against targeted deny-list checks [Andrushchak2026].
+
+### 3.5 What our project adds
+
+While prior standards define normative JWT rules [RFC8725], [RFC9068] and empirical studies highlight library vulnerabilities and API misuse [Egele2013], [Yang2026], in the sources we reviewed we found no controlled benchmark quantifying how configuration choices affect both security and runtime cost across libraries. Our project addresses this gap through a reproducible, policy-labeled evaluation comparing PyJWT and joserfc across four progressive configurations—misused (`A_misused`), library defaults (`B_defaults`), explicit policy configuration (`C_explicit`), and a hardened wrapper (`D_hardened`)—against a 21-token corpus mapped directly to RFC requirements. In addition, we measure the concrete latency and operational trade-offs of adding stateful `jti` revocation checks and key rotation (`kid`) on top of standard library validation.
 
 ## 4. Method
 
@@ -329,11 +338,24 @@ shortens the window of a retired (possibly leaked) key.** Refetching lets
 clients trigger fetches, so it needs a rate limit, which again trades load
 against a window of up to the limit.
 
-## 7. Requirement coverage  **[TODO Nazrin]**
+## 7. Requirement coverage
 
-_Insert a summary of `docs/requirements_mapping.md`: how many RFC 8725 §3 /
-RFC 7519 §4.1 / RFC 9068 §2 MUST/SHOULD requirements are covered by test cases,
-partly covered, or not covered; list the uncovered ones as limitations._
+We mapped 21 MUST and SHOULD requirements against the test corpus: those of RFC 8725 §3, the registered-claim checks of RFC 7519 §4.1 and its security notes (§12), the JWT access-token rules of RFC 9068 §2, and the signature-versus-MAC advice of RFC 7515 §10.5.
+
+| Coverage status | Count |
+|---|---|
+| Covered (Yes) | 10 |
+| Partly covered | 5 |
+| Not covered (No) | 4 |
+| Not applicable | 2 |
+| **Total** | **21** |
+
+Ten requirements are fully covered by dedicated test cases, while two encryption-related requirements (RFC 8725 §3.4 and §3.6) are not applicable because the lab uses only signed RSA tokens. Five requirements are partly covered: our tests check the core behaviour (rejecting `none` and HS256 tokens, unknown or retired `kid` values and embedded `jwk` headers) but not multi-party MAC sharing, cryptographic algorithm agility, key separation per token type, `sub` (the policy requires it, but no test token omits it, and whether it names an allowed user is an application decision), or remote key headers (`jku`/`x5u`/`x5c`, which the hardened validator rejects but no test token uses) and injection through the `kid` value. Four requirements are not covered: HMAC key entropy (RFC 8725 §3.5) is untested because our policy accepts only RS256, non-UTF-8 encodings (RFC 8725 §3.7) rely on standard library parsing, payload PII avoidance (RFC 7519 §12) is an issuer responsibility, and transport TLS (RFC 7519 §12) falls outside local single-machine validator tests. The full table is in `docs/requirements_mapping.md`.
+
+Requirements not covered or only partly covered are limitations of this study:
+
+- **Not covered:** HMAC key entropy (RFC 8725 §3.5), UTF-8-only JSON (§3.7), no sensitive data in unencrypted payloads and TLS on the transport (RFC 7519 §12).
+- **Partly covered:** cryptographic agility and per-algorithm advice (RFC 8725 §3.2); MAC keys shared by several verifiers (RFC 7515 §10.5); separate keys or audiences per kind of token (RFC 8725 §3.12); a missing `sub` and whether `sub` names an allowed user; `jku`/`x5u`/`x5c` headers and injection through the `kid` value (RFC 8725 §3.10).
 
 ## 8. Threats to validity and limitations
 
@@ -365,23 +387,27 @@ partly covered, or not covered; list the uncovered ones as limitations._
   it does not warn that latency numbers depend on the hardware and will not
   match the committed CSVs. All three have since been fixed in `README.md`.
 
-## 9. Ethics and data statement  **[TODO Nazrin: merge with her draft]**
+## 9. Ethics and data statement
 
-All keys, tokens, users and services in this project are synthetic and
-generated locally for the lab; the private keys under `fixtures/keys` protect
-nothing real. No real credentials, personal data or third-party systems were
-used, and no system other than our own was tested. The attack tokens reproduce
-publicly documented vulnerability classes and are used only against our own
-validators.
+All keys, tokens, users, and services in this project are synthetic and were generated locally for the lab; the private keys under `fixtures/keys` protect nothing real. No real credentials, personal data, or third-party systems were used, and no system other than our own validators was tested. The attack tokens reproduce publicly documented vulnerability classes and are used strictly against our own local implementations. All generative AI tools used during the project are documented in `docs/ai_use.md`.
 
 ## 10. Use of AI tools
 
-AI tools were used as recorded in `docs/ai_use.md`: Claude (Anthropic) for the
-initial repository skeleton, the joserfc adapter and benchmark drafts, the
-lifecycle experiments and review support. Each entry records what a human
-checked or changed. All results in this report were produced by running the
-code; all numbers were checked against the result files. **[TODO Nazrin: group
-declaration.]**
+All three members used generative AI tools; every use is recorded in
+`docs/ai_use.md` with what a human checked or changed.
+
+- **Ali** used Claude and Claude Code (Anthropic) for the initial repository
+  skeleton, the lifecycle experiments, reviewing teammates' work and
+  correcting citations and report text.
+- **Mehrnaz** used Claude and Claude Code (Anthropic) to draft the joserfc
+  adapter and the latency benchmark, and to re-run the benchmark.
+- **Nazrin** used Google Gemini to organize the literature table, summarize
+  the RFCs, structure the reproduction check and outline her report sections
+  and slides.
+
+All results in this report were produced by running the code, and all numbers
+were checked against the result files. Every paper's DOI was checked to
+resolve to the cited paper (`docs/sources.md`).
 
 ## 11. Reproducibility
 
@@ -417,11 +443,11 @@ than the choice of library did for speed.**
 |---|---|
 | Ali | Project design, policy and corpus, PyJWT adapter, evaluator, hardening, lifecycle experiments, report integration |
 | Mehrnaz | joserfc adapter and its analysis, latency benchmark, joserfc/latency report section and slides |
-| Nazrin | Literature and sources (`docs/sources.md`, 14 sources), requirement mapping, reproduction check, ethics statement, AI-use declaration, related-work slides |
+| Nazrin | Literature and sources (`docs/sources.md`), related work, requirement mapping and coverage, reproduction check, ethics statement, AI-use rows, related-work slides |
 
 ## References
 
-Standards and specifications (checked):
+Standards, specifications and other sources (checked):
 
 - [RFC7515] M. Jones, J. Bradley, N. Sakimura. *JSON Web Signature (JWS).* RFC 7515, IETF, May 2015.
 - [RFC7517] M. Jones. *JSON Web Key (JWK).* RFC 7517, IETF, May 2015.
@@ -430,12 +456,20 @@ Standards and specifications (checked):
 - [RFC9068] V. Bertocci. *JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens.* RFC 9068, IETF, October 2021.
 - [RFC7009] T. Lodderstedt, S. Dronia, M. Scurtescu. *OAuth 2.0 Token Revocation.* RFC 7009, IETF, August 2013.
 - [RFC7662] J. Richer. *OAuth 2.0 Token Introspection.* RFC 7662, IETF, October 2015.
-- [CVE-2018-0114] *node-jose: embedded JWK used to verify the token signature.* CVE-2018-0114, 2018.
+- [CVE-2018-0114] NIST National Vulnerability Database. *CVE-2018-0114 (Cisco node-jose before 0.11.0).* 2018. https://nvd.nist.gov/vuln/detail/CVE-2018-0114
+- [OWASP] OWASP Foundation. *JSON Web Token Cheat Sheet.* OWASP Cheat Sheet Series. Accessed 2026-12-12. https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html
 
 Software:
 
 - PyJWT 2.15.0, https://pyjwt.readthedocs.io
 - joserfc 1.8.0, https://jose.authlib.org (guide: /en/guide/jwt, API: /en/api/jwt)
 
-**[TODO Nazrin]** OWASP JWT cheat sheet and at least 4 peer-reviewed
-papers from `docs/sources.md`, each opened and checked.
+Research literature (peer-reviewed unless marked):
+
+- [Andrushchak2026] I. Andrushchak, B. Kupyra. "Authentication and session management in modern web applications using JWT with rotating refresh tokens." *Int. Science J. Engineering & Agriculture*, vol. 5, no. 3, pp. 93–106, 2026. https://doi.org/10.46299/j.isjea.20260503.09
+- [Egele2013] M. Egele, D. Brumley, Y. Fratantonio, C. Kruegel. "An Empirical Study of Cryptographic Misuse in Android Applications." *Proc. 2013 ACM SIGSAC Conf. Computer and Communications Security (CCS '13)*, pp. 73–84, 2013. https://doi.org/10.1145/2508859.2516693
+- [Fett2016] D. Fett, R. Küsters, G. Schmitz. "A Comprehensive Formal Security Analysis of OAuth 2.0." *Proc. 2016 ACM SIGSAC Conf. Computer and Communications Security (CCS '16)*, pp. 1204–1215, 2016. https://doi.org/10.1145/2976749.2978385
+- [Kolhar2026] A. Kolhar, T. K. Gundoor. "API Security Testing and Exploitation Techniques." In *Advanced Cybersecurity for Threats Exploitation and Digital Risk* (Ch. 4), IGI Global Scientific Publishing, pp. 87–116, 2026. https://doi.org/10.4018/979-8-2600-0747-1.ch004 (book chapter, not peer-reviewed)
+- [Mitchell2024] B. S. Mitchell, S. Mancoridis, J. Kashyap. "On the Automatic Identification of Misconfiguration Errors in Cloud Native Systems." *Proc. 2024 7th Artificial Intelligence and Cloud Computing Conf. (AICCC '24)*, pp. 539–548, 2024. https://doi.org/10.1145/3719384.3719463
+- [Pratama2026] F. A. Pratama, A. Hermanto, G. Kusnanto. "Security Assessment of JWKS-Based Authentication: Mitigating JWT Attack Vectors Through Penetration Testing." *Jurnal Teknik Informatika (JUTIF)*, vol. 7, no. 2, pp. 1834–1852, 2026. https://doi.org/10.52436/1.jutif.2026.7.2.5662
+- [Yang2026] J. Yang, E. Wang, J. Chen, Q. Wang, Y. Zhang, H. Duan, W. Xie, B. Wang. "Token Time Bomb: Evaluating JWT Implementations for Vulnerability Discovery." *Proc. Network and Distributed System Security (NDSS) Symp.*, 2026. https://doi.org/10.14722/ndss.2026.240697
