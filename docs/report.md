@@ -1,9 +1,9 @@
 # JWT Validation and Token Lifecycle Testing
 
 CYS5021 Cybersecurity, term project, topic 16
-Group: Ali, Mehrnaz, Nazrin. Date: _final date_
+Group: Ali, Mehrnaz, Nazrin. Date: Dec 14th, 2026
 
-> Every number in this draft comes from a file in `results/` or from a
+> Every number in this report comes from a file in `results/` or from a
 > write-up in `docs/`; the source is named next to each table.
 
 ---
